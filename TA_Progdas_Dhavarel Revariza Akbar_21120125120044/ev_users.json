@@ -1,0 +1,30 @@
+[
+  {
+    "username": "admin",
+    "password": "admin",
+    "role": "admin",
+    "voted": false,
+    "voted_for": null
+  },
+  {
+    "username": "dhavarel",
+    "password": "12345",
+    "role": "voter",
+    "voted": false,
+    "voted_for": null
+  },
+  {
+    "username": "rein",
+    "password": "12345",
+    "role": "voter",
+    "voted": false,
+    "voted_for": null
+  },
+  {
+    "username": "ikbal",
+    "password": "12345",
+    "role": "voter",
+    "voted": false,
+    "voted_for": null
+  }
+]
