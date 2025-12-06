@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, simpledialog
 import json
 import os
 from PIL import Image, ImageTk
@@ -399,6 +399,9 @@ class VoteFrame(tk.Frame):
 # ---------------------------
 # Admin Frame
 # ---------------------------
+# ---------------------------
+# Admin Frame
+# ---------------------------
 class AdminFrame(tk.Frame):
     def __init__(self, parent, controller):
         super().__init__(parent, bg="#f5f5f7")
@@ -527,6 +530,13 @@ class AdminFrame(tk.Frame):
         delete_btn.pack(side="left", padx=5)
         self.add_hover_effect(delete_btn, "#c0392b", "#e74c3c")
 
+        # ✅ TOMBOL EDIT NAMA — BARU DITAMBAHKAN
+        edit_btn = tk.Button(btns, text="✏️ Edit Nama", font=("Segoe UI", 10, "bold"),
+                             bg="#f39c12", fg="white", relief="flat", cursor="hand2",
+                             command=self.edit_voter)
+        edit_btn.pack(side="left", padx=5)
+        self.add_hover_effect(edit_btn, "#d68910", "#f39c12")
+
     def add_hover_effect(self, widget, hover_color, normal_color):
         widget.bind("<Enter>", lambda e: widget.config(bg=hover_color))
         widget.bind("<Leave>", lambda e: widget.config(bg=normal_color))
@@ -583,6 +593,51 @@ class AdminFrame(tk.Frame):
             self.controller.vs._save_users()
             self.load_voters()
             messagebox.showinfo("Sukses", f"Akun '{username}' berhasil dihapus!")
+
+    # ✅ FUNGSI EDIT VOTER — BARU DITAMBAHKAN
+    def edit_voter(self):
+        sel = self.voters_tree.selection()
+        if not sel:
+            messagebox.showwarning("Error", "Pilih pemilih yang ingin diedit!")
+            return
+
+        old_username = self.voters_tree.item(sel[0])["values"][0]
+
+        if old_username == "admin":
+            messagebox.showerror("Error", "Tidak bisa mengedit akun admin!")
+            return
+
+        new_username = simpledialog.askstring(
+            "Edit Nama User",
+            f"Edit username untuk '{old_username}':",
+            initialvalue=old_username,
+            parent=self
+        )
+
+        if new_username is None:
+            return  # Dibatalkan
+
+        new_username = new_username.strip()
+        if not new_username:
+            messagebox.showwarning("Error", "Username tidak boleh kosong!")
+            return
+
+        if new_username == old_username:
+            return  # Tidak ada perubahan
+
+        if new_username in self.controller.vs.users:
+            messagebox.showerror("Error", f"Username '{new_username}' sudah digunakan!")
+            return
+
+        # Update data user
+        user = self.controller.vs.users[old_username]
+        user.username = new_username
+        del self.controller.vs.users[old_username]
+        self.controller.vs.users[new_username] = user
+
+        self.controller.vs._save_users()
+        self.load_voters()
+        messagebox.showinfo("Sukses", f"Username berhasil diubah menjadi '{new_username}'!")
 
     def reset(self):
         if messagebox.askyesno("Konfirmasi Reset", "Yakin ingin reset semua suara?\nTindakan ini tidak bisa dikembalikan!"):
